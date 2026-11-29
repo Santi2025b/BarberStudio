@@ -1,0 +1,30 @@
+[
+  {
+    "id": 1,
+    "nombre": "Marcos Rojas",
+    "especialidad": "Degradados y diseño de barba",
+    "puntaje": 4.9,
+    "resenas": 128
+  },
+  {
+    "id": 2,
+    "nombre": "Leo Martinez",
+    "especialidad": "Textura y cortes modernos",
+    "puntaje": 4.8,
+    "resenas": 96
+  },
+  {
+    "id": 3,
+    "nombre": "Juan Lazarte",
+    "especialidad": "Cortes clásicos y afeitados",
+    "puntaje": 4.8,
+    "resenas": 112
+  },
+  {
+    "id": 4,
+    "nombre": "Bautista Barrera",
+    "especialidad": "Precisión y peinado",
+    "puntaje": 4.6,
+    "resenas": 84
+  }
+]
