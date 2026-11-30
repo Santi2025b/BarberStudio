@@ -4,6 +4,8 @@
     <!--la app puede pedir la ubicación (aproximada y precisa) -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- la app puede usar internet (clase 14) -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <application
         android:allowBackup="true"

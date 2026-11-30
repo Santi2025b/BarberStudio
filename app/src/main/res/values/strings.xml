@@ -3,6 +3,13 @@
 
     <string name="app_name">BarberStudio</string>
 
+
+    <!-- Barberos desde la API -->
+    <string name="api_cargando">Cargando barberos…</string>
+    <string name="api_error_titulo">No pudimos cargar los barberos</string>
+    <string name="api_error_mensaje">Revisá tu conexión a internet e intentá de nuevo.</string>
+    <string name="api_reintentar">Reintentar</string>
+
     <!-- Marca (se repite en varias pantallas) -->
     <string name="marca_nombre">BARBER STUDIO</string>
     <string name="logo_descripcion">Logo de la barbería</string>
