@@ -33,6 +33,7 @@ import com.proyect.barberstudio.ui.screen.turnos.MisTurnosScreen
 import com.proyect.barberstudio.ui.screen.turnos.TurnosViewModel
 import kotlinx.serialization.Serializable
 import com.proyect.barberstudio.ui.screen.reservar.ReservaViewModel
+import com.proyect.barberstudio.ui.screen.mapa.ComoLlegarScreen
 
 // ": NavKey" = estos destinos se pueden guardar en la pila
 sealed interface DestinoMain : NavKey {
@@ -41,6 +42,7 @@ sealed interface DestinoMain : NavKey {
     @Serializable data object Reservar : DestinoMain
     @Serializable data object MisTurnos : DestinoMain
     @Serializable data object Perfil : DestinoMain
+    @Serializable data object ComoLlegar : DestinoMain //no está en la barra de abajo
 }
 
 // elementos de la barra de navegacion
@@ -169,7 +171,18 @@ fun MainScreen() {
                 }
 
                 entry<DestinoMain.Perfil> {
-                    ProfileScreen() // Pantalla de perfil con UDF
+                    ProfileScreen(
+                        //al tocar "Cómo llegar", agrego el mapa ARRIBA de Perfil en la pila
+                        onComoLlegarClick = { backStack.add(DestinoMain.ComoLlegar) }
+                    )
+                }
+
+                //la pantalla del mapa
+                entry<DestinoMain.ComoLlegar> {
+                    ComoLlegarScreen(
+                        // La flecha de volver saca el mapa de la pila: queda Perfil arriba otra vez
+                        onVolver = { backStack.removeLastOrNull() }
+                    )
                 }
             }
         )

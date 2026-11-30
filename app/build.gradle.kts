@@ -1,8 +1,19 @@
+import java.util.Properties //para leer secrets.properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization) // NUEVO
 }
+//leemos el token de Mapbox del archivo secrets.properties
+val secretos = Properties()
+val archivoSecretos = rootProject.file("secrets.properties")
+if (archivoSecretos.exists()) {
+    val entrada = archivoSecretos.inputStream()
+    secretos.load(entrada)
+    entrada.close()
+}
+// Si el archivo o la clave no existen, queda vacío: la app compila, pero el mapa no carga.
+val tokenMapbox = secretos.getProperty("MAPBOX_ACCESS_TOKEN", "")
 
 android {
     namespace = "com.proyect.barberstudio"
@@ -18,6 +29,9 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        //crea un texto R.string.mapbox_access_token con el token.
+        // Mapbox busca un texto con ESE nombre exacto y lo usa solo.
+        resValue("string", "mapbox_access_token", tokenMapbox)
     }
 
     buildTypes {
@@ -34,6 +48,7 @@ android {
     }
     buildFeatures {
         compose = true
+        resValues = true //permite usar resValue(...)
     }
 }
 
@@ -45,6 +60,9 @@ dependencies {
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.core.ktx)
+    implementation(libs.mapbox.maps)
+    implementation(libs.mapbox.maps.compose)
+    implementation(libs.play.services.location)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
