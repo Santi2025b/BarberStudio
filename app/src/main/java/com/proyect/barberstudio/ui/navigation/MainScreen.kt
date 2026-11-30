@@ -33,6 +33,13 @@ import com.proyect.barberstudio.ui.screen.turnos.MisTurnosScreen
 import com.proyect.barberstudio.ui.screen.turnos.TurnosViewModel
 import kotlinx.serialization.Serializable
 import com.proyect.barberstudio.ui.screen.reservar.ReservaViewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.proyect.barberstudio.data.remote.RetrofitClient
+import com.proyect.barberstudio.data.repository.BarberosRepositoryRemoto
+import com.proyect.barberstudio.ui.components.PantallaCargando
+import com.proyect.barberstudio.ui.components.PantallaError
+import com.proyect.barberstudio.ui.screen.reservar.BarberosViewModel
 
 // ": NavKey" = estos destinos se pueden guardar en la pila
 sealed interface DestinoMain : NavKey {
@@ -139,19 +146,45 @@ fun MainScreen() {
                 }
 
                 entry<DestinoMain.Reservar> {
-                    // NUEVO: el ViewModel de la reserva se crea DENTRO del entry
-                    val reservaViewModel: ReservaViewModel = viewModel()
-
-                    ReservarTurnoScreen(
-                        viewModel = reservaViewModel, // NUEVO
-                        nombreUsuario = DatosDePrueba.NOMBRE_USUARIO,
-                        servicios = DatosDePrueba.servicios,
-                        barberos = DatosDePrueba.barberos,
-                        horarios = DatosDePrueba.horarios,
-                        onTurnoConfirmado = { turno -> turnosViewModel.agregarTurno(turno) },
-                        onVerMisTurnos = { irAPestana(DestinoMain.MisTurnos) },
-                        onVolverAlInicio = { irAPestana(DestinoMain.Inicio) }
+                    // creamos el ViewModel de los barberos porque solo lo usa esta pantalla.
+                    // Lleva factory porque recibe el repository.
+                    val barberosViewModel: BarberosViewModel = viewModel(
+                        factory = viewModelFactory {
+                            initializer {
+                                // 1) el que hace las peticiones
+                                val api = RetrofitClient.apiService
+                                // 2) El repository que lo usa
+                                val repositorio = BarberosRepositoryRemoto(api)
+                                // 3) El ViewModel con ese repository. Lo último del bloque es lo que se devuelve.
+                                BarberosViewModel(repositorio)
+                            }
+                        }
                     )
+                    val estadoBarberos by barberosViewModel.uiState.collectAsState()
+
+                    // según la foto, mostramos una de 3 cosas
+                    if (estadoBarberos.cargando) {
+                        PantallaCargando()
+                    } else if (estadoBarberos.hayError) {
+                        PantallaError(
+                            onReintentar = { barberosViewModel.cargarBarberos() }
+                        )
+                    } else {
+                        // creamos el vieModel dentro del entry
+                        val reservaViewModel: ReservaViewModel = viewModel()
+
+                        ReservarTurnoScreen(
+                            viewModel = reservaViewModel,
+                            nombreUsuario = DatosDePrueba.NOMBRE_USUARIO,
+                            servicios = DatosDePrueba.servicios,
+                            // ANTES: barberos = DatosDePrueba.barberos,
+                            barberos = estadoBarberos.barberos, // CAMBIO: vienen de la API
+                            horarios = DatosDePrueba.horarios,
+                            onTurnoConfirmado = { turno -> turnosViewModel.agregarTurno(turno) },
+                            onVerMisTurnos = { irAPestana(DestinoMain.MisTurnos) },
+                            onVolverAlInicio = { irAPestana(DestinoMain.Inicio) }
+                        )
+                    }
                 }
 
                 entry<DestinoMain.MisTurnos> {
