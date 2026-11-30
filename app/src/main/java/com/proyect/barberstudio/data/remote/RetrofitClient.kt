@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 object RetrofitClient {
 
     // La rama de GitHub de donde se lee el JSON.
-    private const val RAMA = "carlos"
+    private const val RAMA = "main"
 
     // La dirección base de nuestra API. Debe terminar en "/".
     private const val BASE_URL = "https://raw.githubusercontent.com/Santi2025b/BarberStudio/$RAMA/api/"
