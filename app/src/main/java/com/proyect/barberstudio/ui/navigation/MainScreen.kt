@@ -40,6 +40,8 @@ import com.proyect.barberstudio.data.repository.BarberosRepositoryRemoto
 import com.proyect.barberstudio.ui.components.PantallaCargando
 import com.proyect.barberstudio.ui.components.PantallaError
 import com.proyect.barberstudio.ui.screen.reservar.BarberosViewModel
+import com.proyect.barberstudio.ui.screen.mapa.ComoLlegarScreen
+
 
 // ": NavKey" = estos destinos se pueden guardar en la pila
 sealed interface DestinoMain : NavKey {
@@ -48,6 +50,7 @@ sealed interface DestinoMain : NavKey {
     @Serializable data object Reservar : DestinoMain
     @Serializable data object MisTurnos : DestinoMain
     @Serializable data object Perfil : DestinoMain
+    @Serializable data object ComoLlegar : DestinoMain //no está en la barra de abajo
 }
 
 // elementos de la barra de navegacion
@@ -202,7 +205,18 @@ fun MainScreen() {
                 }
 
                 entry<DestinoMain.Perfil> {
-                    ProfileScreen() // Pantalla de perfil con UDF
+                    ProfileScreen(
+                        //al tocar "Cómo llegar", agrego el mapa ARRIBA de Perfil en la pila
+                        onComoLlegarClick = { backStack.add(DestinoMain.ComoLlegar) }
+                    )
+                }
+
+                //la pantalla del mapa
+                entry<DestinoMain.ComoLlegar> {
+                    ComoLlegarScreen(
+                        // La flecha de volver saca el mapa de la pila: queda Perfil arriba otra vez
+                        onVolver = { backStack.removeLastOrNull() }
+                    )
                 }
             }
         )

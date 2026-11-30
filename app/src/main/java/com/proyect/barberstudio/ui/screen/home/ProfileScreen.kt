@@ -46,25 +46,29 @@ import com.proyect.barberstudio.ui.screen.profile.ProfileUiEvent
 import com.proyect.barberstudio.ui.screen.profile.ProfileUiState
 import com.proyect.barberstudio.ui.screen.profile.ProfileViewModel
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
-
+import androidx.compose.material.icons.filled.Place
 @Composable
 fun ProfileScreen(
-    viewModel: ProfileViewModel = viewModel()
+    viewModel: ProfileViewModel = viewModel(),
+    onComoLlegarClick: () -> Unit = {}
 ) {
     ProfileUI(
         state = viewModel.profileUiState,
-        onEvent = viewModel::onEvent
+        onEvent = { evento -> viewModel.onEvent(evento) },
+        onComoLlegarClick = onComoLlegarClick
     )
 }
 
 @Composable
 fun ProfileUI(
     state: ProfileUiState,
-    onEvent: (ProfileUiEvent) -> Unit
+    onEvent: (ProfileUiEvent) -> Unit,
+    onComoLlegarClick: () -> Unit = {}
 ){
     ProfileElements(
         state = state,
-        onEvent = onEvent
+        onEvent = onEvent,
+        onComoLlegarClick = onComoLlegarClick
     )
 }
 
@@ -73,6 +77,7 @@ fun ProfileUI(
 fun ProfileElements( //Stateless View sin estado
     state: ProfileUiState,
     onEvent: (ProfileUiEvent) -> Unit,
+    onComoLlegarClick: () -> Unit = {},
 ) {
     Column(
         modifier = Modifier
@@ -210,6 +215,12 @@ fun ProfileElements( //Stateless View sin estado
                     title = stringResource(R.string.perfil_historial_titulo),
                     subtitle = stringResource(R.string.perfil_historial_subtitulo),
                     onClick = { onEvent(ProfileUiEvent.OnHistoryClick) }
+                )
+                ProfileMenuItem(
+                    icon = Icons.Default.Place,
+                    title = stringResource(R.string.perfil_como_llegar_titulo),
+                    subtitle = stringResource(R.string.perfil_como_llegar_subtitulo),
+                    onClick = onComoLlegarClick
                 )
             }
         }

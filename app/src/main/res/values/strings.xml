@@ -184,5 +184,12 @@
     <string name="perfil_cerrar_sesion">Cerrar sesión</string>
     <string name="menu_ir_a">Ir a %1$s</string>
 
-
+    <!-- Cómo llegar (mapa)-->
+    <string name="mapa_titulo">Cómo llegar</string>
+    <string name="mapa_direccion">Santiago del Estero (ubicación de ejemplo)</string>
+    <string name="mapa_volver">Volver</string>
+    <string name="mapa_ver_barberia">Ver barbería</string>
+    <string name="mapa_mi_ubicacion">Mi ubicación</string>
+    <string name="perfil_como_llegar_titulo">Cómo llegar</string>
+    <string name="perfil_como_llegar_subtitulo">La barbería en el mapa</string>
 </resources>
