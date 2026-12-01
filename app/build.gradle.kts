@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization) // NUEVO
+    alias(libs.plugins.ksp)
 }
 //leemos el token de Mapbox del archivo secrets.properties
 val secretos = Properties()
@@ -78,4 +79,7 @@ dependencies {
     implementation(libs.retrofit.converter.gson)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 }
