@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -35,8 +36,10 @@ import kotlinx.serialization.Serializable
 import com.proyect.barberstudio.ui.screen.reservar.ReservaViewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.proyect.barberstudio.data.local.AppDatabase
 import com.proyect.barberstudio.data.remote.RetrofitClient
 import com.proyect.barberstudio.data.repository.BarberosRepositoryRemoto
+import com.proyect.barberstudio.data.repository.TurnosRepositoryRoom
 import com.proyect.barberstudio.ui.components.PantallaCargando
 import com.proyect.barberstudio.ui.components.PantallaError
 import com.proyect.barberstudio.ui.screen.reservar.BarberosViewModel
@@ -72,12 +75,25 @@ fun MainScreen() {
     // rememberNavBackStack = una pila que sobrevive al girar el celular
     val backStack = rememberNavBackStack(DestinoMain.Inicio)
 
-    // ANTES:
-    // var turnosProximos by remember { mutableStateOf(DatosDePrueba.turnosProximos) }
-    // var turnosPasados by remember { mutableStateOf(DatosDePrueba.turnosPasados) }
-    // CAMBIO: los turnos viven en un ViewModel, que no se borra al girar.
-    // Se crea acá arriba (y no dentro de un entry) porque lo usan DOS pantallas: Reservar y Mis turnos.
-    val turnosViewModel: TurnosViewModel = viewModel()
+    // ANTES: val turnosViewModel: TurnosViewModel = viewModel()
+    // CAMBIO: el ViewModel ahora recibe un repository, así que le damos una "receta" (factory)
+    // para crearlo. Es lo mismo que hace el profe con HomeViewModel(userRepository).
+    val context = LocalContext.current
+    val turnosViewModel: TurnosViewModel = viewModel(
+        factory = viewModelFactory {
+            initializer {
+                // 1) Consigo la base de datos (si ya existe, me da la misma)
+                val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
+                // 2) Le pido el DAO de los turnos
+                val turnoDao = baseDeDatos.turnoDao()
+                // 3) Armo el repository con ese DAO
+                val repositorio = TurnosRepositoryRoom(turnoDao)
+                // 4) Creo el ViewModel con el repository. Lo último del bloque es lo que se devuelve.
+                TurnosViewModel(repositorio)
+            }
+        }
+    )
+
     val turnos by turnosViewModel.uiState.collectAsState() // turnos.proximos y turnos.pasados
 
     // Barra de abajo: si ya estás en esa pestaña no hace nada; si no, deja solo Inicio y agrega la nueva
