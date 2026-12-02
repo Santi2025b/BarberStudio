@@ -52,6 +52,7 @@
     <string name="error_email_invalido">El correo no es válido. Revisá que tenga @ y un dominio, por ejemplo gmail.com.</string>
     <string name="error_contrasena_vacia">Ingresá tu contraseña.</string>
     <string name="error_contrasena_corta">La contraseña tiene que tener al menos 6 caracteres.</string>
+    <string name="error_credenciales">Email o contraseña incorrectos.</string>
 
     <!-- Comunes -->
     <string name="continuar_google">Continuar con Google</string>
