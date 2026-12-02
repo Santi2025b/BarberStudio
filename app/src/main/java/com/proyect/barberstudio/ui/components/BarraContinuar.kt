@@ -14,7 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
 
-// Parte de abajo de cada paso: un resumen chiquito de lo elegido + el botón grande.
+// Parte de abajo de cada paso: un resumen de lo elegido + el botón grande.
 // habilitado = false deja el botón gris y sin funcionar, hasta que el usuario elija algo.
 @Composable
 fun BarraContinuar(
@@ -32,7 +32,13 @@ fun BarraContinuar(
     ) {
         // Si no hay resumen (todavía no eligió nada), no dibujamos el texto ni su espacio
         if (resumen.isNotEmpty()) {
-            Text(text = resumen, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Lo elegido hasta ahora, grande y en negrita para que se lea bien
+            Text(
+                text = resumen,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Spacer(modifier = Modifier.height(8.dp))
         }
 

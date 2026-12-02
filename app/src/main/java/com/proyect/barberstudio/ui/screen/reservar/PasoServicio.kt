@@ -66,7 +66,7 @@ fun PasoServicio(
             // Si hay servicio elegido, ?.let arma "Corte + barba · 45 min · $55".
             // Si es null, el let no se ejecuta y ?: pone "" (vacío).
             resumen = servicioElegido?.let {
-                stringResource(R.string.reservar_resumen_servicio, it.nombre, it.duracionMin, it.precio)
+                stringResource(R.string.reservar_resumen_servicio, it.nombre, it.precio)
             } ?: "",
             textoBoton = stringResource(R.string.reservar_continuar),
             habilitado = servicioElegido != null,
@@ -108,12 +108,6 @@ private fun ServicioOpcion(
             Column(modifier = Modifier.weight(1f)) {
                 Text(text = servicio.nombre, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(text = servicio.descripcion, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.reservar_duracion, servicio.duracionMin),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             Column(horizontalAlignment = Alignment.End) {

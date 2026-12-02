@@ -84,13 +84,16 @@ fun PasosReserva(
 @Composable
 fun TituloPaso(
     titulo: String,
-    subtitulo: String,
+    // El subtítulo es opcional: si no se pasa (null), solo se muestra el título.
+    subtitulo: String? = null,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
         Text(text = titulo, fontSize = 26.sp, fontWeight = FontWeight.Bold)
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(text = subtitulo, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (subtitulo != null) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(text = subtitulo, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 

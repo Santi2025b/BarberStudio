@@ -18,7 +18,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.proyect.barberstudio.R
 import com.proyect.barberstudio.ui.components.AppTextField // NUEVO: nuestro componente
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
@@ -27,16 +26,16 @@ import com.proyect.barberstudio.ui.theme.BarberStudioTheme
 fun RegisterScreen(
     onRegistered: () -> Unit,
     onClose: () -> Unit,
-    viewModel: RegisterViewModel = viewModel()
+    // El ViewModel lo crea AppNavigation con una factory, porque recibe el repositorio.
+    viewModel: RegisterViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     RegisterContent(
         uiState = uiState,
+        // registrar() valida, guarda la cuenta y, si salió bien, ejecuta onExito (volver al Login).
         onRegistered = {
-            if(viewModel.validar()){
-                onRegistered
-            }
+            viewModel.registrar(onExito = { onRegistered() })
         },
         onClose = onClose,
         onEmailChange = viewModel::onEmailChange,
@@ -184,6 +183,8 @@ fun RegisterContent(
         // --- BOTONES ---
         Button(
             onClick = onRegistered,
+            // Mientras se guarda, el botón no se puede tocar.
+            enabled = !uiState.guardando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),

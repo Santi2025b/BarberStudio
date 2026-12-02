@@ -1,12 +1,19 @@
 package com.proyect.barberstudio.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
+import com.proyect.barberstudio.data.local.AppDatabase
+import com.proyect.barberstudio.data.repository.UsuariosRepositoryRoom
 import com.proyect.barberstudio.ui.screen.auth.LoginScreen
 import com.proyect.barberstudio.ui.screen.auth.RegisterScreen
+import com.proyect.barberstudio.ui.screen.auth.RegisterViewModel
 import kotlinx.serialization.Serializable
 
 
@@ -25,6 +32,9 @@ fun AppNavigation() {
     // CAMBIO: rememberNavBackStack crea la pila Y la guarda cuando se gira el celular.
     // Por dentro usa @Serializable para convertir cada destino en datos y después volver a armarlo.
     val backStack = rememberNavBackStack(DestinoApp.Login)
+
+    // Lo necesitan las factories para abrir la base de datos.
+    val context = LocalContext.current
 
 
     NavDisplay(
@@ -51,7 +61,23 @@ fun AppNavigation() {
             }
 
             entry<DestinoApp.Registro> {
+                // El ViewModel recibe el repositorio de usuarios, por eso se crea con una factory.
+                val registerViewModel: RegisterViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer {
+                            // 1) La base de datos (si ya existe, devuelve la misma)
+                            val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
+                            // 2) El DAO de usuarios
+                            val usuarioDao = baseDeDatos.usuarioDao()
+                            // 3) El repositorio que usa ese DAO
+                            val repositorio = UsuariosRepositoryRoom(usuarioDao)
+                            // 4) El ViewModel con ese repositorio (lo último del bloque es lo que se devuelve)
+                            RegisterViewModel(repositorio)
+                        }
+                    }
+                )
                 RegisterScreen(
+                    viewModel = registerViewModel,
                     onRegistered = { backStack.removeLastOrNull() }, // volver = sacar el último
                     onClose = { backStack.removeLastOrNull() }
                 )
