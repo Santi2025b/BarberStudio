@@ -107,6 +107,27 @@ fun MainScreen(
 
     val turnos by turnosViewModel.uiState.collectAsState() // turnos.proximos y turnos.pasados
 
+    // El ViewModel de Perfil se crea acá arriba porque no solo lo usa Perfil:
+    // de él también sale el nombre para el saludo de Inicio y para Reservar.
+    // La key con el email hace que cada usuario tenga su propio ViewModel:
+    // sin ella, al cambiar de cuenta se reutilizaría el del usuario anterior.
+    val profileViewModel: ProfileViewModel = viewModel(
+        key = "perfil-" + emailUsuario,
+        factory = viewModelFactory {
+            initializer {
+                val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
+                val usuarioDao = baseDeDatos.usuarioDao()
+                val repositorio = UsuariosRepositoryRoom(usuarioDao)
+                ProfileViewModel(repositorio, emailUsuario)
+            }
+        }
+    )
+
+    // Del nombre completo ("Carlos Paz") me quedo con la primera palabra ("Carlos") para saludar.
+    val nombreCompleto = profileViewModel.profileUiState.name
+    val palabrasDelNombre = nombreCompleto.trim().split(" ")
+    val primerNombre = palabrasDelNombre[0]
+
     // Barra de abajo: si ya estás en esa pestaña no hace nada; si no, deja solo Inicio y agrega la nueva
     fun irAPestana(destino: DestinoMain) {
         // 1) ¿Qué pantalla está arriba de la pila ahora? (null si la pila está vacía)
@@ -169,7 +190,7 @@ fun MainScreen(
                         proximoTurno = turnos.proximos[0]
                     }
                     InicioScreen(
-                        nombreUsuario = DatosDePrueba.NOMBRE_USUARIO,
+                        nombreUsuario = primerNombre,
                         proximoTurno = proximoTurno,
                         servicios = DatosDePrueba.servicios,
                         productos = DatosDePrueba.productos,
@@ -212,7 +233,7 @@ fun MainScreen(
 
                         ReservarTurnoScreen(
                             viewModel = reservaViewModel,
-                            nombreUsuario = DatosDePrueba.NOMBRE_USUARIO,
+                            nombreUsuario = primerNombre,
                             servicios = DatosDePrueba.servicios,
                             // ANTES: barberos = DatosDePrueba.barberos,
                             barberos = estadoBarberos.barberos, // CAMBIO: vienen de la API
@@ -239,20 +260,6 @@ fun MainScreen(
                 }
 
                 entry<DestinoMain.Perfil> {
-                    // El ViewModel de Perfil recibe el repositorio de usuarios y el email.
-                    // La key con el email hace que cada usuario tenga su propio ViewModel:
-                    // sin ella, al cambiar de cuenta se reutilizaría el del usuario anterior.
-                    val profileViewModel: ProfileViewModel = viewModel(
-                        key = "perfil-" + emailUsuario,
-                        factory = viewModelFactory {
-                            initializer {
-                                val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
-                                val usuarioDao = baseDeDatos.usuarioDao()
-                                val repositorio = UsuariosRepositoryRoom(usuarioDao)
-                                ProfileViewModel(repositorio, emailUsuario)
-                            }
-                        }
-                    )
                     ProfileScreen(
                         viewModel = profileViewModel,
                         onCerrarSesionClick = onCerrarSesion,
