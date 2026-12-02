@@ -120,8 +120,6 @@
 
     <!-- Paso 1: fecha y hora -->
     <string name="reservar_fecha_titulo">Seleccioná día y hora</string>
-    <string name="reservar_fecha_subtitulo">Elegí cuándo querés visitarnos.</string>
-    <string name="reservar_horario_estudio">Los horarios se muestran en la hora del estudio.</string>
     <string-array name="dias_semana_corto">
         <item>L</item>
         <item>M</item>

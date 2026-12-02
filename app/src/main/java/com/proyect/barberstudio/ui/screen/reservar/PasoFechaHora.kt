@@ -49,10 +49,7 @@ fun PasoFechaHora(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
         ) {
-            TituloPaso(
-                titulo = stringResource(R.string.reservar_fecha_titulo),
-                subtitulo = stringResource(R.string.reservar_fecha_subtitulo)
-            )
+            TituloPaso(titulo = stringResource(R.string.reservar_fecha_titulo))
 
             Spacer(modifier = Modifier.height(24.dp))
 
@@ -95,13 +92,6 @@ fun PasoFechaHora(
                         }
                     }
                 }
-
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.reservar_horario_estudio),
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
