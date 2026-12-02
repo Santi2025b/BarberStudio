@@ -19,16 +19,16 @@ object DatosDePrueba {
     // no tenemos fotos de cada servicio, a usamos la de la barbería para todos.
 
     val servicios = listOf(
-        Servicio(1, "Corte de autor", "Corte a medida, lavado y peinado.", 15000, 30, R.drawable.img_barber_bg),
-        Servicio(2, "Arreglo de barba", "Forma, detalles y un acabado prolijo.", 6000, 20, R.drawable.img_barber_bg),
-        Servicio(3, "Corte + barba", "Renová tu estilo de principio a fin.", 20000, 45, R.drawable.img_barber_bg),
-        Servicio(4, "Afeitado con toalla caliente", "Afeitado al ras y un momento de relax.", 10000, 30, R.drawable.img_barber_bg)
+        Servicio(1, "Corte de autor", "Corte a medida, lavado y peinado.", 15000, 30, R.drawable.img_corte),
+        Servicio(2, "Arreglo de barba", "Forma, detalles y un acabado prolijo.", 6000, 20, R.drawable.img_barba),
+        Servicio(3, "Corte + barba", "Renová tu estilo de principio a fin.", 20000, 45, R.drawable.img_corte_y_barba),
+        Servicio(4, "Afeitado con toalla caliente", "Afeitado al ras y un momento de relax.", 10000, 30, R.drawable.img_toalla_caliente)
     )
 
     val productos = listOf(
-        Producto(1, "Cera para peinado", "Fijación media, acabado mate.", 1250, R.drawable.img_barber_bg),
-        Producto(2, "Champú hidratante", "Para uso diario.", 850, R.drawable.img_barber_bg),
-        Producto(3, "Gel fijador", "Fijación fuerte, sin residuos.", 900, R.drawable.img_barber_bg)
+        Producto(1, "Cera para peinado", "Fijación media, acabado mate.", 1250, R.drawable.img_cera),
+        Producto(2, "Champú hidratante", "Para uso diario.", 850, R.drawable.img_champu),
+        Producto(3, "Gel fijador", "Fijación fuerte, sin residuos.", 900, R.drawable.img_gel)
     )
 
 
