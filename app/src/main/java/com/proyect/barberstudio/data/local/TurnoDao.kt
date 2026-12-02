@@ -9,15 +9,11 @@ import androidx.room.Query
 @Dao
 interface TurnoDao {
 
-    //Obtener todos los turnos ordenados por mas reciente
-    @Query("SELECT * FROM turnos ORDER BY actualizado DESC")
-    suspend fun obtenerTodos(): List<TurnoEntity>
+    //Obtener solo los turnos de un usuario, ordenados por mas reciente
+    @Query("SELECT * FROM turnos WHERE emailUsuario = :emailUsuario ORDER BY actualizado DESC")
+    suspend fun obtenerTurnosDe(emailUsuario: String): List<TurnoEntity>
 
-    //Obtener la cantidad de turnos
-    @Query("SELECT COUNT(*) FROM turnos")
-    suspend fun contarTurnos(): Int
-
-    //Guarda un turno, si ya existe lo reemplaza (borra e inserta el nuevo)
+    //Guarda un turno, si ya existe (mismo email y mismo id) lo reemplaza
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardarTurno(turno: TurnoEntity)
 }

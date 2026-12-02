@@ -4,7 +4,9 @@ import com.proyect.barberstudio.data.model.Turno
 
 interface TurnosRepository {
 
-    suspend fun obtenerTurnos(): List<Turno>
+    // Trae solo los turnos del usuario con ese email
+    suspend fun obtenerTurnos(emailUsuario: String): List<Turno>
 
-    suspend fun guardarTurno(turno: Turno)
+    // Guarda el turno como turno de ese usuario
+    suspend fun guardarTurno(emailUsuario: String, turno: Turno)
 }

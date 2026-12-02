@@ -12,9 +12,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-//Recibe el repository por parametros
+//Recibe el repository y el email del usuario que inició sesión (el dueño de los turnos)
 class TurnosViewModel(
-    private val repositorio: TurnosRepository
+    private val repositorio: TurnosRepository,
+    private val emailUsuario: String
 ) : ViewModel() {
 
     // Privado: solo este ViewModel cambia los turnos.
@@ -32,7 +33,7 @@ class TurnosViewModel(
 
         viewModelScope.launch {
             //Ejecutamos la solicitud a la bd en en el contexto IO, no en el principal
-            val todos = withContext(Dispatchers.IO){ repositorio.obtenerTurnos() }
+            val todos = withContext(Dispatchers.IO){ repositorio.obtenerTurnos(emailUsuario) }
 
             //Separamos los turnos segun el estado
             val proximos = mutableListOf<Turno>()
@@ -83,7 +84,7 @@ class TurnosViewModel(
         // 8) Lo guardo también en la base, en un hilo de fondo
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                repositorio.guardarTurno(turnoConId)
+                repositorio.guardarTurno(emailUsuario, turnoConId)
             }
         }
     }
@@ -110,10 +111,10 @@ class TurnosViewModel(
         )
 
         // 6) guardo el turno cancelado en la base.
-        //    Tiene el mismo id que antes, así que REEMPLAZA al renglón viejo (el REPLACE del DAO).
+        //    Tiene el mismo email y el mismo id que antes, así que REEMPLAZA al renglón viejo (el REPLACE del DAO).
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
-                repositorio.guardarTurno(turnoCancelado)
+                repositorio.guardarTurno(emailUsuario, turnoCancelado)
             }
         }
     }
