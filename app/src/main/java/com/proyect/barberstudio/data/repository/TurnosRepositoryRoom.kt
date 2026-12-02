@@ -6,6 +6,8 @@ import com.proyect.barberstudio.data.local.TurnoEntity
 import com.proyect.barberstudio.data.model.EstadoTurno
 import com.proyect.barberstudio.data.model.Servicio
 import com.proyect.barberstudio.data.model.Turno
+import java.time.LocalDate
+import java.time.LocalTime
 
 class TurnosRepositoryRoom(
     private val turnoDao: TurnoDao
@@ -51,13 +53,15 @@ class TurnosRepositoryRoom(
         //Convertir el texto del estado a un valor del enum
         val estado = EstadoTurno.valueOf(entidad.estado)
 
+        //Convertir los textos guardados ("2026-12-05" y "10:00") en fecha y hora reales
+        val fecha = LocalDate.parse(entidad.fecha)
+        val hora = LocalTime.parse(entidad.hora)
+
         //Armar turno
         return Turno(
             id = entidad.id,
-            dia = entidad.dia,
-            mes = entidad.mes,
-            fecha = entidad.fecha,
-            horario = entidad.horario,
+            fecha = fecha,
+            hora = hora,
             servicio = servicio,
             barbero = entidad.barbero,
             estado = estado
@@ -70,14 +74,14 @@ class TurnosRepositoryRoom(
     private fun convertirAEntity(turno: Turno, emailUsuario: String, momento: Long): TurnoEntity {
         val servicio = turno.servicio
         val textoEstado = turno.estado.name   // EstadoTurno.CANCELADO → "CANCELADO"
+        val textoFecha = turno.fecha.toString() // 2026-12-05 → "2026-12-05"
+        val textoHora = turno.hora.toString()   // 10:00 → "10:00"
 
         return TurnoEntity(
             emailUsuario = emailUsuario,
             id = turno.id,
-            dia = turno.dia,
-            mes = turno.mes,
-            fecha = turno.fecha,
-            horario = turno.horario,
+            fecha = textoFecha,
+            hora = textoHora,
             servicioId = servicio.id,
             servicioNombre = servicio.nombre,
             servicioDescripcion = servicio.descripcion,

@@ -7,10 +7,9 @@ import androidx.room.Entity
 data class TurnoEntity(
     val emailUsuario: String,      // el dueño del turno (el email de su cuenta)
     val id: Int,                   // el número del turno dentro de los turnos de ese usuario
-    val dia: String,               // "16"
-    val mes: String,               // "OCT"
-    val fecha: String,             // "Viernes, 16 de octubre"
-    val horario: String,           // "10:00–10:45"
+    // Room no sabe guardar LocalDate ni LocalTime: se guardan como texto en formato estándar.
+    val fecha: String,             // "2026-12-05"
+    val hora: String,              // "10:00"
 
     // ----- los datos del servicio, uno por columna -----
     val servicioId: Int,

@@ -5,6 +5,8 @@ import com.proyect.barberstudio.data.model.Producto
 import com.proyect.barberstudio.data.model.Servicio
 import com.proyect.barberstudio.data.model.Turno
 import com.proyect.barberstudio.data.model.EstadoTurno
+import java.time.LocalDate
+import java.time.LocalTime
 
 // Datos falsos para mostrar en las pantallas mientras no tengamos base de datos ni servidor.
 // Es un "object": existe UNA sola instancia en toda la app y se usa sin crearla (DatosDePrueba.servicios).
@@ -30,32 +32,25 @@ object DatosDePrueba {
     )
 
 
+    // Turnos de ejemplo para los @Preview (la app de verdad usa los que están guardados en Room).
     val proximoTurno = Turno(
         id = 1,
-        dia = "16",
-        mes = "OCT",
-        fecha = "Viernes, 16 de octubre",
-        horario = "10:00–10:45",
+        fecha = LocalDate.of(2026, 12, 11),
+        hora = LocalTime.of(10, 0),
         servicio = servicios[2],
         barbero = "Oscar Lazar"
     )
 
     val turnosProximos = listOf(
         proximoTurno,
-        Turno(2, "30", "OCT", "Viernes, 30 de octubre", "18:00–18:30", servicios[0],
-            "Leo Martínez")
+        Turno(2, LocalDate.of(2026, 12, 18), LocalTime.of(18, 0), servicios[0], "Leo Martínez")
     )
 
     val turnosPasados = listOf(
-        Turno(3, "02", "OCT", "Viernes, 2 de octubre", "10:00–10:45", servicios[2],
-            "Marcos Red", EstadoTurno.COMPLETADO),
-        Turno(4, "18", "SEP", "Viernes, 18 de septiembre", "17:00–17:30",
-            servicios[0], "Matías Rojas", EstadoTurno.COMPLETADO),
-        Turno(5, "04", "SEP", "Viernes, 4 de septiembre", "11:00–11:45", servicios[2],
-            "Santiago Barreto", EstadoTurno.CANCELADO)
+        Turno(3, LocalDate.of(2026, 11, 27), LocalTime.of(10, 0), servicios[2], "Marcos Red", EstadoTurno.COMPLETADO),
+        Turno(4, LocalDate.of(2026, 11, 13), LocalTime.of(17, 0), servicios[0], "Matías Rojas", EstadoTurno.COMPLETADO),
+        Turno(5, LocalDate.of(2026, 10, 30), LocalTime.of(11, 0), servicios[2], "Santiago Barreto", EstadoTurno.CANCELADO)
     )
-
-
 
     // ---------- Reservar turno ----------
 
@@ -71,25 +66,4 @@ object DatosDePrueba {
     val cualquierBarbero = Barbero(0, "Cualquier barbero", "El mismo cuidado, con todo el equipo", 0.0, 0)
 
     val horarios = listOf("09:00", "09:30", "10:00", "11:00", "13:00", "14:30")
-
-    // El calendario. Para simplificar, solo existe octubre 2026.
-    const val MES_TITULO = "Octubre 2026"
-    const val MES_CORTO = "OCT"
-    const val DIAS_DEL_MES = 31
-    const val PRIMER_DIA_SEMANA = 3  // el 1 de octubre de 2026 es jueves
-
-    // Días que no se pueden elegir: los que ya pasaron (1 al 12) y los domingos 18 y 25 (está cerrado).
-    val diasNoDisponibles = (1..12).toSet() + setOf(18, 25)
-
-    // "private": solo se usa acá adentro, desde nombreDia()
-    private val nombresDias = listOf("Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo")
-
-    // ¿Qué día de la semana es el "dia" de octubre? Arranca en jueves y da la vuelta cada 7 (el % es el resto).
-    // Ejemplo: dia 16 -> (3 + 15) % 7 = 4 -> nombresDias[4] = "Viernes"
-    fun nombreDia(dia: Int): String = nombresDias[(PRIMER_DIA_SEMANA + dia - 1) % 7]
-
-    fun fechaLarga(dia: Int): String = "${nombreDia(dia)}, $dia de octubre"            // "Viernes, 16 de octubre"
-    fun fechaCorta(dia: Int): String = "${nombreDia(dia).take(3)}, $dia de octubre"    // "Vie, 16 de octubre"
-
-
 }

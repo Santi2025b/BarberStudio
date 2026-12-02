@@ -19,6 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.proyect.barberstudio.R
+import com.proyect.barberstudio.data.FormatoFechas
 import com.proyect.barberstudio.data.DatosDePrueba
 import com.proyect.barberstudio.data.model.Turno
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
@@ -71,7 +72,7 @@ fun ResumenTurnoCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = stringResource(R.string.texto_con_punto, turno.fecha, turno.horario),
+                text = stringResource(R.string.texto_con_punto, FormatoFechas.fechaLarga(turno.fecha), FormatoFechas.hora(turno.hora)),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )

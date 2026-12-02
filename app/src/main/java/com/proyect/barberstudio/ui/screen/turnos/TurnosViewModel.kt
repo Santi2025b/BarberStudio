@@ -3,6 +3,7 @@ package com.proyect.barberstudio.ui.screen.turnos
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.proyect.barberstudio.data.model.EstadoTurno
+import java.time.LocalDateTime
 import com.proyect.barberstudio.data.model.Turno
 import com.proyect.barberstudio.data.repository.TurnosRepository
 import kotlinx.coroutines.Dispatchers
@@ -35,25 +36,33 @@ class TurnosViewModel(
             //Ejecutamos la solicitud a la bd en en el contexto IO, no en el principal
             val todos = withContext(Dispatchers.IO){ repositorio.obtenerTurnos(emailUsuario) }
 
-            //Separamos los turnos segun el estado
+            //El momento actual, para saber qué turnos ya pasaron
+            val ahora = LocalDateTime.now()
+
+            //Separamos los turnos segun el estado y la fecha
             val proximos = mutableListOf<Turno>()
             val pasados = mutableListOf<Turno>()
             for(turno in todos){
-                if(turno.estado == EstadoTurno.CONFIRMADO){
-                    proximos.add(turno)
-                }else{
+                val momentoDelTurno = LocalDateTime.of(turno.fecha, turno.hora)
+                val todaviaNoPaso = momentoDelTurno.isAfter(ahora)
+
+                if (turno.estado == EstadoTurno.CANCELADO) {
+                    //Cancelado: va al historial
                     pasados.add(turno)
+                } else if (todaviaNoPaso) {
+                    //Confirmado y en el futuro: es un próximo turno
+                    proximos.add(turno)
+                } else {
+                    //Confirmado pero la fecha ya pasó: se hizo, va al historial como completado
+                    val turnoCompletado = turno.copy(estado = EstadoTurno.COMPLETADO)
+                    pasados.add(turnoCompletado)
                 }
             }
 
-            //Ordenamos los proximos segun el orden que se crearon
-            //La funcion sortedBy recibe el campo por el cual queremor ordenar, debe ser comparable
-            val proximosOrdenados = proximos.sortedBy { turno -> turno.id }
-
-            //Guardar el estado. La pantalla se redibuja sola.
+            //Guardar el estado, con las listas ordenadas por fecha. La pantalla se redibuja sola.
             _uiState.value = TurnosUiState(
-                proximos = proximosOrdenados,
-                pasados = pasados
+                proximos = ordenarProximos(proximos),
+                pasados = ordenarPasados(pasados)
             )
         }
     }
@@ -75,10 +84,11 @@ class TurnosViewModel(
         // 5) Copio el turno que llegó, poniéndole el id nuevo
         val turnoConId = turno.copy(id = nuevoId)
 
-        // 6) Armo la lista nueva de próximos: la vieja + el turno nuevo al final
-        val nuevosProximosTurnos = actual.proximos + turnoConId
+        // 6) Armo la lista nueva de próximos: la vieja + el turno nuevo, ordenada por fecha
+        val proximosConElNuevo = actual.proximos + turnoConId
+        val nuevosProximosTurnos = ordenarProximos(proximosConElNuevo)
 
-        // 7) Modifico el estado. Guardo una foto nueva con la lista actualizada con nuevo turno al final
+        // 7) Modifico el estado. Guardo una foto nueva con la lista actualizada
         _uiState.value = actual.copy(proximos = nuevosProximosTurnos)
 
         // 8) Lo guardo también en la base, en un hilo de fondo
@@ -101,8 +111,9 @@ class TurnosViewModel(
         // 3) Copio el turno cambiándole el estado a CANCELADO
         val turnoCancelado = turno.copy(estado = EstadoTurno.CANCELADO)
 
-        // 4) turno canecelado lo agregamos en primer lugar de la lista de turnos pasados
-        val nuevosTurnosPasados = listOf(turnoCancelado) + actual.pasados
+        // 4) El turno cancelado se suma al historial, que se vuelve a ordenar por fecha
+        val pasadosConElCancelado = actual.pasados + turnoCancelado
+        val nuevosTurnosPasados = ordenarPasados(pasadosConElCancelado)
 
         // 5) Guardo una foto nueva con las dos listas cambiadas
         _uiState.value = actual.copy(
@@ -117,5 +128,16 @@ class TurnosViewModel(
                 repositorio.guardarTurno(emailUsuario, turnoCancelado)
             }
         }
+    }
+
+    // Próximos: del más cercano al más lejano.
+    // sortedBy recibe por qué valor ordenar: acá la fecha y la hora juntas (LocalDateTime se puede comparar).
+    private fun ordenarProximos(lista: List<Turno>): List<Turno> {
+        return lista.sortedBy { turno -> LocalDateTime.of(turno.fecha, turno.hora) }
+    }
+
+    // Historial: del más nuevo al más viejo (sortedByDescending = de mayor a menor).
+    private fun ordenarPasados(lista: List<Turno>): List<Turno> {
+        return lista.sortedByDescending { turno -> LocalDateTime.of(turno.fecha, turno.hora) }
     }
 }

@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 
 @Database(
     entities = [TurnoEntity::class, UsuarioEntity::class], //Lista de las tablas/entidades
-    version = 3, //Version del schema, si este cambia hay que cambiar la version.
+    version = 4, //Version del schema, si este cambia hay que cambiar la version.
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
