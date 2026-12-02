@@ -94,7 +94,7 @@ fun PasoConfirmado(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = stringResource(R.string.reservar_direccion),
+                text = stringResource(R.string.mapa_direccion),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold
             )

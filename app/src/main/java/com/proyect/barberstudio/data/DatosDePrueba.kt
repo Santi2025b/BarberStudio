@@ -17,10 +17,10 @@ object DatosDePrueba {
     // no tenemos fotos de cada servicio, a usamos la de la barbería para todos.
 
     val servicios = listOf(
-        Servicio(1, "Corte de autor", "Corte a medida, lavado y peinado.", 35, 30, R.drawable.img_barber_bg),
-        Servicio(2, "Arreglo de barba", "Forma, detalles y un acabado prolijo.", 20, 20, R.drawable.img_barber_bg),
-        Servicio(3, "Corte + barba", "Renová tu estilo de principio a fin.", 55, 45, R.drawable.img_barber_bg),
-        Servicio(4, "Afeitado con toalla caliente", "Afeitado al ras y un momento de relax.", 30, 30, R.drawable.img_barber_bg)
+        Servicio(1, "Corte de autor", "Corte a medida, lavado y peinado.", 15000, 30, R.drawable.img_barber_bg),
+        Servicio(2, "Arreglo de barba", "Forma, detalles y un acabado prolijo.", 6000, 20, R.drawable.img_barber_bg),
+        Servicio(3, "Corte + barba", "Renová tu estilo de principio a fin.", 20000, 45, R.drawable.img_barber_bg),
+        Servicio(4, "Afeitado con toalla caliente", "Afeitado al ras y un momento de relax.", 10000, 30, R.drawable.img_barber_bg)
     )
 
     val productos = listOf(

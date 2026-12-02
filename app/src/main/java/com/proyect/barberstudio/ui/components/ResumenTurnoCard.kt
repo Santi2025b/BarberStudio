@@ -38,7 +38,7 @@ fun ResumenTurnoCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
 
-            // Servicio: foto + nombre + "45 min · $55"
+            // Servicio: foto + nombre + precio
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Image(
                     painter = painterResource(id = turno.servicio.imagen),
@@ -52,7 +52,7 @@ fun ResumenTurnoCard(
                 Column {
                     Text(text = turno.servicio.nombre, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
                     Text(
-                        text = stringResource(R.string.reservar_duracion_precio, turno.servicio.duracionMin, turno.servicio.precio),
+                        text = stringResource(R.string.precio, turno.servicio.precio),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
