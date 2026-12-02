@@ -17,7 +17,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel // NUEVO: para pedir el ViewModel
 import com.proyect.barberstudio.R
 import com.proyect.barberstudio.ui.components.AppTextField
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
@@ -26,12 +25,12 @@ import androidx.compose.foundation.verticalScroll
 
 @Composable
 fun LoginScreen(
-    onLoginClick: () -> Unit,
+    // Recibe el email del usuario que entró
+    onLoginClick: (String) -> Unit,
     onNavigateToRegister: () -> Unit,
     onForgotPasswordClick: () -> Unit,
-    //viewModel() busca el LoginViewModel que ya existe, o lo crea la primera vez.
-    // Tiene valor por defecto, así que AppNavigation no tiene que pasarlo.
-    viewModel: LoginViewModel = viewModel()
+    // El ViewModel lo crea AppNavigation con una factory, porque recibe el repositorio.
+    viewModel: LoginViewModel
 ) {
     // collectAsState() convierte el StateFlow en un estado de Compose: cuando cambia, la pantalla se redibuja sola.
     val uiState by viewModel.uiState.collectAsState()
@@ -40,11 +39,9 @@ fun LoginScreen(
         uiState = uiState,
         onEmailChange = viewModel::onEmailChange,       // referencia a la función
         onPasswordChange = viewModel::onPasswordChange,
-        // solo navegamos si el ViewModel dice que está todo bien.
+        // iniciarSesion() valida, busca la cuenta y, si coincide, ejecuta onExito con el email.
         onLoginClick = {
-            if (viewModel.validar()) {
-                onLoginClick()
-            }
+            viewModel.iniciarSesion(onExito = { email -> onLoginClick(email) })
         },
         onNavigateToRegister = onNavigateToRegister,
         onForgotPasswordClick = onForgotPasswordClick
@@ -165,11 +162,23 @@ fun LoginContent(
             }
         }
 
+        // Si el email o la contraseña no coinciden con ninguna cuenta, se avisa arriba del botón.
+        val credencialesError = uiState.credencialesError
+        if (credencialesError != null) {
+            Text(
+                text = stringResource(credencialesError),
+                color = MaterialTheme.colorScheme.error,
+                fontSize = 13.sp
+            )
+        }
+
         Spacer(modifier = Modifier.height(16.dp))
 
         //BOTONES
         Button(
             onClick = onLoginClick,
+            // Mientras se busca la cuenta, el botón no se puede tocar.
+            enabled = !uiState.cargando,
             modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp),

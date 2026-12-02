@@ -12,6 +12,7 @@ import androidx.navigation3.ui.NavDisplay
 import com.proyect.barberstudio.data.local.AppDatabase
 import com.proyect.barberstudio.data.repository.UsuariosRepositoryRoom
 import com.proyect.barberstudio.ui.screen.auth.LoginScreen
+import com.proyect.barberstudio.ui.screen.auth.LoginViewModel
 import com.proyect.barberstudio.ui.screen.auth.RegisterScreen
 import com.proyect.barberstudio.ui.screen.auth.RegisterViewModel
 import kotlinx.serialization.Serializable
@@ -23,7 +24,9 @@ sealed interface DestinoApp : NavKey {
     // CAMBIO: @Serializable = Kotlin sabe convertir el destino a datos para guardarlo al girar
     @Serializable data object Login : DestinoApp
     @Serializable data object Registro : DestinoApp
-    @Serializable data object Main : DestinoApp // la app principal, con la barra de abajo
+    // La app principal, con la barra de abajo.
+    // Es data class (no data object) porque lleva adentro el email del usuario que entró.
+    @Serializable data class Main(val emailUsuario: String) : DestinoApp
 }
 
 @Composable
@@ -49,11 +52,24 @@ fun AppNavigation() {
         entryProvider = entryProvider {
 
             entry<DestinoApp.Login> {
+                // Igual que en el Registro: el ViewModel recibe el repositorio, así que va con factory.
+                val loginViewModel: LoginViewModel = viewModel(
+                    factory = viewModelFactory {
+                        initializer {
+                            val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
+                            val usuarioDao = baseDeDatos.usuarioDao()
+                            val repositorio = UsuariosRepositoryRoom(usuarioDao)
+                            LoginViewModel(repositorio)
+                        }
+                    }
+                )
                 LoginScreen(
-                    onLoginClick = {
-                        // vaciamos la pila y dejamos solo Main así Atrás no vuelve al Login
+                    viewModel = loginViewModel,
+                    onLoginClick = { email ->
+                        // Vaciamos la pila y dejamos solo Main (con el email del que entró),
+                        // así Atrás no vuelve al Login.
                         backStack.clear()
-                        backStack.add(DestinoApp.Main)
+                        backStack.add(DestinoApp.Main(emailUsuario = email))
                     },
                     onNavigateToRegister = { backStack.add(DestinoApp.Registro) },
                     onForgotPasswordClick = { }
