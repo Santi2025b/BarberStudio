@@ -11,4 +11,6 @@ data class RegisterUiState(
     @StringRes val telefonoError: Int? = null,
     @StringRes val emailError: Int? = null,
     @StringRes val passwordError: Int? = null,
+    // true mientras se guarda la cuenta: el botón se desactiva para no crearla dos veces
+    val guardando: Boolean = false,
 )
