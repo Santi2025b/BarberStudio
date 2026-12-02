@@ -31,7 +31,10 @@
 
     <string name="error_nombre_vacio">Ingresá tu nombre.</string>
     <string name="error_nombre_corto">El nombre tiene que tener al menos 2 caracteres.</string>
-    <string name="error_telefono_invalido">El teléfono tiene que tener al menos 8 números.</string>
+    <string name="error_nombre_solo_letras">El nombre solo puede tener letras y espacios.</string>
+    <string name="error_telefono_vacio">Ingresá tu teléfono.</string>
+    <string name="error_telefono_invalido">El teléfono tiene que tener 10 números: código de área sin 0 y número sin 15.</string>
+    <string name="error_contrasena_espacios">La contraseña no puede tener espacios.</string>
     <string name="error_email_ya_registrado">Ya hay una cuenta con ese email.</string>
 
     <!-- Campos de texto  -->
@@ -40,7 +43,7 @@
     <string name="campo_email">Correo electrónico</string>
     <string name="campo_contrasena">Contraseña</string>
     <string name="ejemplo_nombre">Carlos Tevez</string>
-    <string name="ejemplo_telefono">+54 9 3844 408976</string>
+    <string name="ejemplo_telefono">3844408976</string>
     <string name="ejemplo_email">carlos.tevez@gmail.com</string>
     <string name="mostrar_contrasena">Mostrar contraseña</string>
     <string name="ocultar_contrasena">Ocultar contraseña</string>
