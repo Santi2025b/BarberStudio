@@ -124,6 +124,8 @@
 
     <!-- Paso 1: fecha y hora -->
     <string name="reservar_fecha_titulo">Seleccioná día y hora</string>
+    <string name="reservar_mes_anterior">Mes anterior</string>
+    <string name="reservar_mes_siguiente">Mes siguiente</string>
     <string-array name="dias_semana_corto">
         <item>L</item>
         <item>M</item>

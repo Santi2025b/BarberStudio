@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.proyect.barberstudio.R
+import com.proyect.barberstudio.data.FormatoFechas
 import com.proyect.barberstudio.data.DatosDePrueba
 import com.proyect.barberstudio.data.model.Turno
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
@@ -70,11 +71,10 @@ fun CancelarTurnoDialog(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface
                         )
-// De "10:00–10:45" nos quedamos con lo de antes del guion largo: "10:00"
                         Text(
                             text = stringResource(
                                 R.string.cancelar_fecha_hora,
-                                turno.fecha, turno.horario.substringBefore("–")
+                                FormatoFechas.fechaLarga(turno.fecha), FormatoFechas.hora(turno.hora)
                             ),
                             fontSize = 13.sp
                         )

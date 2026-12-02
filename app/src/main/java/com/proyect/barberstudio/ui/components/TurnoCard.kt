@@ -16,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.proyect.barberstudio.R
+import com.proyect.barberstudio.data.FormatoFechas
 import com.proyect.barberstudio.data.DatosDePrueba
 import com.proyect.barberstudio.data.model.EstadoTurno
 import com.proyect.barberstudio.data.model.Turno
@@ -39,18 +40,18 @@ fun TurnoCard(
         Column(modifier = Modifier.padding(16.dp)) {
             // Fila 1: cajita de fecha (ProximaVisitaCard.kt) + día y horario
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FechaCaja(dia = turno.dia, mes = turno.mes)
+                FechaCaja(dia = FormatoFechas.diaDosCifras(turno.fecha), mes = FormatoFechas.mesCorto(turno.fecha))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = turno.fecha, fontSize = 15.sp, fontWeight =
+                        text = FormatoFechas.fechaLarga(turno.fecha), fontSize = 15.sp, fontWeight =
                             FontWeight.Bold
                     )
                     // "10:00–10:45 · 45 min": la duración sale del servicio del turno
                     Text(
                         text = stringResource(
                             R.string.turno_horario_duracion,
-                            turno.horario, turno.servicio.duracionMin
+                            FormatoFechas.horario(turno.hora, turno.servicio.duracionMin), turno.servicio.duracionMin
                         ),
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

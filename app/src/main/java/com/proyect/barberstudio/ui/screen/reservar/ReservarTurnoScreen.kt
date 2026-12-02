@@ -15,10 +15,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.proyect.barberstudio.R
-import com.proyect.barberstudio.data.DatosDePrueba
+import com.proyect.barberstudio.data.FormatoFechas
 import com.proyect.barberstudio.data.model.Barbero
 import com.proyect.barberstudio.data.model.Servicio
 import com.proyect.barberstudio.data.model.Turno
+import java.time.LocalDate
+import java.time.LocalTime
 import com.proyect.barberstudio.ui.components.PasosReserva
 
 // La pantalla "Reservar turno". Muestra el paso segun el estado del ViewModel.
@@ -43,8 +45,8 @@ fun ReservarTurnoScreen(
 
     // ----- Valores calculados a partir del estado (se recalculan solos en cada redibujo) -----
     // CAMBIO: ahora se leen de "estado."
-    val resumenFechaHora = textoFechaHora(estado.dia, estado.hora)
-    val turno = armarTurno(estado.dia, estado.hora, estado.servicio, estado.barbero) // null mientras falte algo
+    val resumenFechaHora = textoFechaHora(estado.fecha, estado.hora)
+    val turno = armarTurno(estado.fecha, estado.hora, estado.servicio, estado.barbero) // null mientras falte algo
 
     // El botón Atrás del celular, en los pasos 2 a 4 vuelve un paso.
     BackHandler(enabled = estado.paso in 2..4) {
@@ -88,11 +90,16 @@ fun ReservarTurnoScreen(
             // "when" elige qué paso dibujar. Cambia el paso en el ViewModel = Compose redibuja y aparece otro.
             when (estado.paso) {
                 1 -> PasoFechaHora(
-                    diaElegido = estado.dia,
+                    mesVisible = estado.mesVisible,
+                    fechaElegida = estado.fecha,
                     horaElegida = estado.hora,
                     horarios = horarios,
                     resumen = resumenFechaHora,
-                    onDiaClick = { dia -> viewModel.onDiaClick(dia) },
+                    puedeIrAlMesAnterior = viewModel.puedeIrAlMesAnterior(),
+                    puedeIrAlMesSiguiente = viewModel.puedeIrAlMesSiguiente(),
+                    onMesAnterior = { viewModel.irAlMesAnterior() },
+                    onMesSiguiente = { viewModel.irAlMesSiguiente() },
+                    onFechaClick = { fecha -> viewModel.onFechaClick(fecha) },
                     onHoraClick = { hora -> viewModel.onHoraClick(hora) },
                     onContinuar = { viewModel.irAPaso(2) }
                 )
@@ -149,25 +156,31 @@ fun ReservarTurnoScreen(
     }
 }
 
-// "Vie, 16 de octubre · 10:00", o "" si falta el día o la hora.
-// Es una función común (no @Composable): solo hace una cuenta con texto.
-// Recibe los valores como parámetros, y después del if Kotlin sabe que NO son null .
-private fun textoFechaHora(dia: Int?, hora: String?): String {
-    if (dia == null || hora == null) return ""
-    return "${DatosDePrueba.fechaCorta(dia)} · $hora"
+// "Vie, 5 de diciembre · 10:00", o "" si falta el día o la hora.
+// Es una función común (no @Composable): solo arma un texto.
+// Después del if, Kotlin sabe que fecha y hora NO son null.
+private fun textoFechaHora(fecha: LocalDate?, hora: String?): String {
+    if (fecha == null || hora == null) {
+        return ""
+    }
+    val textoFecha = FormatoFechas.fechaCorta(fecha)
+    return textoFecha + " · " + hora
 }
 
 // Arma el Turno con lo elegido, o devuelve null si todavía falta algo.
 // "return null" temprano: si falta cualquier dato, cortamos acá y no seguimos.
-private fun armarTurno(dia: Int?, hora: String?, servicio: Servicio?, barbero: Barbero?): Turno? {
-    if (dia == null || hora == null || servicio == null || barbero == null) return null
+private fun armarTurno(fecha: LocalDate?, hora: String?, servicio: Servicio?, barbero: Barbero?): Turno? {
+    if (fecha == null || hora == null || servicio == null || barbero == null) {
+        return null
+    }
+
+    // La hora elegida es un texto ("10:00"): la convierto en una hora real.
+    val horaReal = LocalTime.parse(hora)
 
     return Turno(
-        id = 0,                                  // el id definitivo lo pone TurnosViewModel al guardarlo
-        dia = dia.toString().padStart(2, '0'),   // 5 -> "05", 16 -> "16" (para la cajita de fecha)
-        mes = DatosDePrueba.MES_CORTO,
-        fecha = DatosDePrueba.fechaLarga(dia),
-        horario = hora,
+        id = 0,             // el id definitivo lo pone TurnosViewModel al guardarlo
+        fecha = fecha,
+        hora = horaReal,
         servicio = servicio,
         barbero = barbero.nombre
     )

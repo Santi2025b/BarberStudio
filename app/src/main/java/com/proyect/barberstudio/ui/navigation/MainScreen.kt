@@ -27,6 +27,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
 import com.proyect.barberstudio.data.DatosDePrueba
+import com.proyect.barberstudio.data.model.Turno
 import com.proyect.barberstudio.ui.screen.home.InicioScreen
 import com.proyect.barberstudio.ui.screen.home.ProfileScreen
 import com.proyect.barberstudio.ui.screen.reservar.ReservarTurnoScreen
@@ -44,6 +45,8 @@ import com.proyect.barberstudio.ui.components.PantallaCargando
 import com.proyect.barberstudio.ui.components.PantallaError
 import com.proyect.barberstudio.ui.screen.reservar.BarberosViewModel
 import com.proyect.barberstudio.ui.screen.mapa.ComoLlegarScreen
+import com.proyect.barberstudio.data.repository.UsuariosRepositoryRoom
+import com.proyect.barberstudio.ui.screen.profile.ProfileViewModel
 
 
 // ": NavKey" = estos destinos se pueden guardar en la pila
@@ -71,7 +74,12 @@ sealed class BottomBarItem(val destino: DestinoMain, val titulo: String, val ico
 
 //contenedor base
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    // El email del usuario que inició sesión
+    emailUsuario: String,
+    // Qué hacer al tocar "Cerrar sesión" (lo decide AppNavigation: volver al Login)
+    onCerrarSesion: () -> Unit
+) {
     // rememberNavBackStack = una pila que sobrevive al girar el celular
     val backStack = rememberNavBackStack(DestinoMain.Inicio)
 
@@ -79,7 +87,10 @@ fun MainScreen() {
     // CAMBIO: el ViewModel ahora recibe un repository, así que le damos una "receta" (factory)
     // para crearlo. Es lo mismo que hace el profe con HomeViewModel(userRepository).
     val context = LocalContext.current
+    // La key con el email hace que cada usuario tenga su propio TurnosViewModel:
+    // sin ella, al cambiar de cuenta se reutilizaría el del usuario anterior (con sus turnos).
     val turnosViewModel: TurnosViewModel = viewModel(
+        key = "turnos-" + emailUsuario,
         factory = viewModelFactory {
             initializer {
                 // 1) Consigo la base de datos (si ya existe, me da la misma)
@@ -88,13 +99,34 @@ fun MainScreen() {
                 val turnoDao = baseDeDatos.turnoDao()
                 // 3) Armo el repository con ese DAO
                 val repositorio = TurnosRepositoryRoom(turnoDao)
-                // 4) Creo el ViewModel con el repository. Lo último del bloque es lo que se devuelve.
-                TurnosViewModel(repositorio)
+                // 4) Creo el ViewModel con el repository y el email del usuario. Lo último del bloque es lo que se devuelve.
+                TurnosViewModel(repositorio, emailUsuario)
             }
         }
     )
 
     val turnos by turnosViewModel.uiState.collectAsState() // turnos.proximos y turnos.pasados
+
+    // El ViewModel de Perfil se crea acá arriba porque no solo lo usa Perfil:
+    // de él también sale el nombre para el saludo de Inicio y para Reservar.
+    // La key con el email hace que cada usuario tenga su propio ViewModel:
+    // sin ella, al cambiar de cuenta se reutilizaría el del usuario anterior.
+    val profileViewModel: ProfileViewModel = viewModel(
+        key = "perfil-" + emailUsuario,
+        factory = viewModelFactory {
+            initializer {
+                val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
+                val usuarioDao = baseDeDatos.usuarioDao()
+                val repositorio = UsuariosRepositoryRoom(usuarioDao)
+                ProfileViewModel(repositorio, emailUsuario)
+            }
+        }
+    )
+
+    // Del nombre completo ("Carlos Paz") me quedo con la primera palabra ("Carlos") para saludar.
+    val nombreCompleto = profileViewModel.profileUiState.name
+    val palabrasDelNombre = nombreCompleto.trim().split(" ")
+    val primerNombre = palabrasDelNombre[0]
 
     // Barra de abajo: si ya estás en esa pestaña no hace nada; si no, deja solo Inicio y agrega la nueva
     fun irAPestana(destino: DestinoMain) {
@@ -151,9 +183,15 @@ fun MainScreen() {
             entryProvider = entryProvider {
 
                 entry<DestinoMain.Inicio> {
+                    // La tarjeta "Próxima visita" muestra el primer turno próximo del usuario.
+                    // Si no tiene ninguno, queda null y la tarjeta no se muestra.
+                    var proximoTurno: Turno? = null
+                    if (turnos.proximos.isNotEmpty()) {
+                        proximoTurno = turnos.proximos[0]
+                    }
                     InicioScreen(
-                        nombreUsuario = DatosDePrueba.NOMBRE_USUARIO,
-                        proximoTurno = DatosDePrueba.proximoTurno,
+                        nombreUsuario = primerNombre,
+                        proximoTurno = proximoTurno,
                         servicios = DatosDePrueba.servicios,
                         productos = DatosDePrueba.productos,
                         onReservarClick = { irAPestana(DestinoMain.Reservar) },
@@ -189,12 +227,13 @@ fun MainScreen() {
                             onReintentar = { barberosViewModel.cargarBarberos() }
                         )
                     } else {
-                        // creamos el vieModel dentro del entry
-                        val reservaViewModel: ReservaViewModel = viewModel()
+                        // creamos el vieModel dentro del entry.
+                        // Con la key del email, una reserva a medio hacer no pasa de un usuario a otro.
+                        val reservaViewModel: ReservaViewModel = viewModel(key = "reserva-" + emailUsuario)
 
                         ReservarTurnoScreen(
                             viewModel = reservaViewModel,
-                            nombreUsuario = DatosDePrueba.NOMBRE_USUARIO,
+                            nombreUsuario = primerNombre,
                             servicios = DatosDePrueba.servicios,
                             // ANTES: barberos = DatosDePrueba.barberos,
                             barberos = estadoBarberos.barberos, // CAMBIO: vienen de la API
@@ -222,6 +261,8 @@ fun MainScreen() {
 
                 entry<DestinoMain.Perfil> {
                     ProfileScreen(
+                        viewModel = profileViewModel,
+                        onCerrarSesionClick = onCerrarSesion,
                         //al tocar "Cómo llegar", agrego el mapa ARRIBA de Perfil en la pila
                         onComoLlegarClick = { backStack.add(DestinoMain.ComoLlegar) }
                     )

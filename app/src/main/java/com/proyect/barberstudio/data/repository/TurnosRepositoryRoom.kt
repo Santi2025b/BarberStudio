@@ -1,26 +1,22 @@
 package com.proyect.barberstudio.data.repository
 
 import com.proyect.barberstudio.R
-import com.proyect.barberstudio.data.DatosDePrueba
 import com.proyect.barberstudio.data.local.TurnoDao
 import com.proyect.barberstudio.data.local.TurnoEntity
 import com.proyect.barberstudio.data.model.EstadoTurno
 import com.proyect.barberstudio.data.model.Servicio
 import com.proyect.barberstudio.data.model.Turno
+import java.time.LocalDate
+import java.time.LocalTime
 
 class TurnosRepositoryRoom(
     private val turnoDao: TurnoDao
 ) : TurnosRepository {
 
-    override suspend fun obtenerTurnos(): List<Turno> {
-        //Si la bd esta vacia carga datos de prueba
-        val cantidad = turnoDao.contarTurnos()
-        if(cantidad == 0){
-            cargarTurnosDePrueba()
-        }
-
-        //Obtener los registros de la tabla
-        val entidades = turnoDao.obtenerTodos()
+    override suspend fun obtenerTurnos(emailUsuario: String): List<Turno> {
+        //Obtener solo los registros de ese usuario.
+        //Una cuenta nueva no tiene turnos: la lista llega vacia.
+        val entidades = turnoDao.obtenerTurnosDe(emailUsuario)
 
         //Convertir cada registro a un objeto Turno
         val turnos = mutableListOf<Turno>()
@@ -32,29 +28,12 @@ class TurnosRepositoryRoom(
         return turnos
     }
 
-    // Guarda en la base los turnos de DatosDePrueba (solo se usa cuando la base está vacía).
-    private suspend fun cargarTurnosDePrueba() {
-        val ahora = System.currentTimeMillis()
-        val todos = DatosDePrueba.turnosProximos + DatosDePrueba.turnosPasados
-
-        var posicion = 0
-        for (turno in todos) {
-            // Al primero de la lista le toca el momento más reciente, al segundo uno un poquito anterior...
-            // Así, al ordenar por "actualizado", quedan en el mismo orden que en DatosDePrueba.
-            val momento = ahora - posicion
-            val entidad = convertirAEntity(turno, momento)
-            turnoDao.guardarTurno(entidad)
-            posicion = posicion + 1
-        }
-
-    }
-
-    override suspend fun guardarTurno(turno: Turno) {
+    override suspend fun guardarTurno(emailUsuario: String, turno: Turno) {
         //Momento actual el milisegundos
         val ahora = System.currentTimeMillis()
 
-        //Convertir turno a entidad de la bd
-        val entidad = convertirAEntity(turno, ahora)
+        //Convertir turno a entidad de la bd, con su dueño
+        val entidad = convertirAEntity(turno, emailUsuario, ahora)
 
         turnoDao.guardarTurno(entidad)
     }
@@ -74,13 +53,15 @@ class TurnosRepositoryRoom(
         //Convertir el texto del estado a un valor del enum
         val estado = EstadoTurno.valueOf(entidad.estado)
 
+        //Convertir los textos guardados ("2026-12-05" y "10:00") en fecha y hora reales
+        val fecha = LocalDate.parse(entidad.fecha)
+        val hora = LocalTime.parse(entidad.hora)
+
         //Armar turno
         return Turno(
             id = entidad.id,
-            dia = entidad.dia,
-            mes = entidad.mes,
-            fecha = entidad.fecha,
-            horario = entidad.horario,
+            fecha = fecha,
+            hora = hora,
             servicio = servicio,
             barbero = entidad.barbero,
             estado = estado
@@ -90,16 +71,17 @@ class TurnosRepositoryRoom(
 
 
     // Turno (lo que usa la app) → TurnoEntity (un registro de la tabla)
-    private fun convertirAEntity(turno: Turno, momento: Long): TurnoEntity {
+    private fun convertirAEntity(turno: Turno, emailUsuario: String, momento: Long): TurnoEntity {
         val servicio = turno.servicio
         val textoEstado = turno.estado.name   // EstadoTurno.CANCELADO → "CANCELADO"
+        val textoFecha = turno.fecha.toString() // 2026-12-05 → "2026-12-05"
+        val textoHora = turno.hora.toString()   // 10:00 → "10:00"
 
         return TurnoEntity(
+            emailUsuario = emailUsuario,
             id = turno.id,
-            dia = turno.dia,
-            mes = turno.mes,
-            fecha = turno.fecha,
-            horario = turno.horario,
+            fecha = textoFecha,
+            hora = textoHora,
             servicioId = servicio.id,
             servicioNombre = servicio.nombre,
             servicioDescripcion = servicio.descripcion,

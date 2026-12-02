@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.proyect.barberstudio.R
+import com.proyect.barberstudio.data.FormatoFechas
 import com.proyect.barberstudio.data.DatosDePrueba
 import com.proyect.barberstudio.data.model.Turno
 import com.proyect.barberstudio.ui.theme.BarberStudioTheme
@@ -35,11 +36,11 @@ fun ProximaVisitaCard(
 
             // Fila de arriba: cajita con la fecha + día y horario
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FechaCaja(dia = turno.dia, mes = turno.mes)
+                FechaCaja(dia = FormatoFechas.diaDosCifras(turno.fecha), mes = FormatoFechas.mesCorto(turno.fecha))
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
-                    Text(text = turno.fecha, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-                    Text(text = turno.horario, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text = FormatoFechas.fechaLarga(turno.fecha), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(text = FormatoFechas.horario(turno.hora, turno.servicio.duracionMin), fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 

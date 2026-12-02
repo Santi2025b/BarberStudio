@@ -1,13 +1,14 @@
 package com.proyect.barberstudio.data.model
 
+import java.time.LocalDate
+import java.time.LocalTime
+
 // Un turno reservado por el cliente.
-// Las fechas van como texto ya armado para simplificar. En una app real usaríamos LocalDate/LocalTime
+// La fecha y la hora son tipos de fecha reales: así la app puede compararlas con hoy y ordenarlas.
 data class Turno(
     val id: Int,
-    val dia: String,       // "16"
-    val mes: String,       // "OCT"
-    val fecha: String,     // "Viernes, 16 de octubre"
-    val horario: String,   // "10:00–10:45"
+    val fecha: LocalDate,   // 2026-12-05
+    val hora: LocalTime,    // 10:00
     val servicio: Servicio, // una data class puede tener adentro otra data class
     val barbero: String,
 

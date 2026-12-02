@@ -1,16 +1,15 @@
 package com.proyect.barberstudio.data.local
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 
-@Entity(tableName = "turnos")
+// La clave es doble (email + id): el turno 1 de Carlos y el turno 1 de Santi son filas distintas.
+@Entity(tableName = "turnos", primaryKeys = ["emailUsuario", "id"])
 data class TurnoEntity(
-    @PrimaryKey
-    val id: Int,                   // el id del turno: no se puede repetir en la tabla
-    val dia: String,               // "16"
-    val mes: String,               // "OCT"
-    val fecha: String,             // "Viernes, 16 de octubre"
-    val horario: String,           // "10:00–10:45"
+    val emailUsuario: String,      // el dueño del turno (el email de su cuenta)
+    val id: Int,                   // el número del turno dentro de los turnos de ese usuario
+    // Room no sabe guardar LocalDate ni LocalTime: se guardan como texto en formato estándar.
+    val fecha: String,             // "2026-12-05"
+    val hora: String,              // "10:00"
 
     // ----- los datos del servicio, uno por columna -----
     val servicioId: Int,

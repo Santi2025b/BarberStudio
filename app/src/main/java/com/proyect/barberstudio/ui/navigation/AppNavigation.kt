@@ -99,8 +99,16 @@ fun AppNavigation() {
                 )
             }
 
-            entry<DestinoApp.Main> {
-                MainScreen()
+            entry<DestinoApp.Main> { destino ->
+                MainScreen(
+                    // El email que viaja dentro del destino Main
+                    emailUsuario = destino.emailUsuario,
+                    onCerrarSesion = {
+                        // Vaciamos la pila y dejamos solo el Login, así Atrás no vuelve a la app.
+                        backStack.clear()
+                        backStack.add(DestinoApp.Login)
+                    }
+                )
             }
         }
     )
