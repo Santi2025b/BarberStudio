@@ -44,6 +44,8 @@ import com.proyect.barberstudio.ui.components.PantallaCargando
 import com.proyect.barberstudio.ui.components.PantallaError
 import com.proyect.barberstudio.ui.screen.reservar.BarberosViewModel
 import com.proyect.barberstudio.ui.screen.mapa.ComoLlegarScreen
+import com.proyect.barberstudio.data.repository.UsuariosRepositoryRoom
+import com.proyect.barberstudio.ui.screen.profile.ProfileViewModel
 
 
 // ": NavKey" = estos destinos se pueden guardar en la pila
@@ -71,7 +73,12 @@ sealed class BottomBarItem(val destino: DestinoMain, val titulo: String, val ico
 
 //contenedor base
 @Composable
-fun MainScreen() {
+fun MainScreen(
+    // El email del usuario que inició sesión
+    emailUsuario: String,
+    // Qué hacer al tocar "Cerrar sesión" (lo decide AppNavigation: volver al Login)
+    onCerrarSesion: () -> Unit
+) {
     // rememberNavBackStack = una pila que sobrevive al girar el celular
     val backStack = rememberNavBackStack(DestinoMain.Inicio)
 
@@ -221,7 +228,23 @@ fun MainScreen() {
                 }
 
                 entry<DestinoMain.Perfil> {
+                    // El ViewModel de Perfil recibe el repositorio de usuarios y el email.
+                    // La key con el email hace que cada usuario tenga su propio ViewModel:
+                    // sin ella, al cambiar de cuenta se reutilizaría el del usuario anterior.
+                    val profileViewModel: ProfileViewModel = viewModel(
+                        key = "perfil-" + emailUsuario,
+                        factory = viewModelFactory {
+                            initializer {
+                                val baseDeDatos = AppDatabase.obtenerBaseDeDatos(context.applicationContext)
+                                val usuarioDao = baseDeDatos.usuarioDao()
+                                val repositorio = UsuariosRepositoryRoom(usuarioDao)
+                                ProfileViewModel(repositorio, emailUsuario)
+                            }
+                        }
+                    )
                     ProfileScreen(
+                        viewModel = profileViewModel,
+                        onCerrarSesionClick = onCerrarSesion,
                         //al tocar "Cómo llegar", agrego el mapa ARRIBA de Perfil en la pila
                         onComoLlegarClick = { backStack.add(DestinoMain.ComoLlegar) }
                     )

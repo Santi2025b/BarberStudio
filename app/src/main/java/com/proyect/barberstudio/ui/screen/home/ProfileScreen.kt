@@ -39,7 +39,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.proyect.barberstudio.R
 import com.proyect.barberstudio.ui.components.ProfileMenuItem
 import com.proyect.barberstudio.ui.screen.profile.ProfileUiEvent
@@ -49,12 +48,22 @@ import com.proyect.barberstudio.ui.theme.BarberStudioTheme
 import androidx.compose.material.icons.filled.Place
 @Composable
 fun ProfileScreen(
-    viewModel: ProfileViewModel = viewModel(),
-    onComoLlegarClick: () -> Unit = {}
+    // El ViewModel lo crea MainScreen con una factory, porque recibe el repositorio y el email.
+    viewModel: ProfileViewModel,
+    onComoLlegarClick: () -> Unit = {},
+    onCerrarSesionClick: () -> Unit = {}
 ) {
     ProfileUI(
         state = viewModel.profileUiState,
-        onEvent = { evento -> viewModel.onEvent(evento) },
+        onEvent = { evento ->
+            // Cerrar sesión cambia de pantalla, así que se avisa hacia afuera (a AppNavigation).
+            // El resto de los eventos los maneja el ViewModel.
+            if (evento == ProfileUiEvent.OnLogoutClick) {
+                onCerrarSesionClick()
+            } else {
+                viewModel.onEvent(evento)
+            }
+        },
         onComoLlegarClick = onComoLlegarClick
     )
 }
@@ -259,7 +268,11 @@ fun ProfileElements( //Stateless View sin estado
 fun PreviewProfileElements() {
     BarberStudioTheme {
         ProfileElements(
-            state = ProfileUiState(),
+            state = ProfileUiState(
+                name = "Carlos Paz",
+                email = "carlos@gmail.com",
+                phone = "3854123456"
+            ),
             onEvent = {}
         )
     }
@@ -270,7 +283,11 @@ fun PreviewProfileElements() {
 fun PreviewProfileElementsOscuro() {
     BarberStudioTheme {
         ProfileElements(
-            state = ProfileUiState(),
+            state = ProfileUiState(
+                name = "Carlos Paz",
+                email = "carlos@gmail.com",
+                phone = "3854123456"
+            ),
             onEvent = {}
         )
     }
